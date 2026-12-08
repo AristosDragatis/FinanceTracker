@@ -3,6 +3,7 @@ package com.example.financetracker.service;
 import com.example.financetracker.domain.AppUser;
 import com.example.financetracker.domain.Transaction;
 import com.example.financetracker.exception.ForbiddenException;
+import com.example.financetracker.exception.NotFoundException;
 import com.example.financetracker.repository.AppUserRepository;
 import com.example.financetracker.repository.CategoryRepository;
 import com.example.financetracker.repository.TransactionRepository;
@@ -15,6 +16,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
@@ -63,12 +65,25 @@ class TransactionServiceTest {
         verify(transactionRepository, never()).delete(any(Transaction.class));
     }
 
-    /*
     @Test
     void deleteTransaction_UserNotFound_ThrowsNotFoundException() {
+        // GIVEN
+        String username = "unknownUser";
+        Long transactionId = 10L;
 
+        when(appUserRepository.findByName(username)).thenReturn(Optional.empty());
+
+        // WHEN & THEN
+        NotFoundException exception = assertThrows(NotFoundException.class,
+                () -> transactionService.deleteTransaction(transactionId, username));
+
+        assertEquals("User not found!", exception.getMessage());
+
+        // VERIFY
+        verify(transactionRepository, never()).delete(any(Transaction.class));
     }
 
+    /*
     @Test
     void deleteTransaction_TransactionNotFound_ThrowsNotFoundException() {
 
