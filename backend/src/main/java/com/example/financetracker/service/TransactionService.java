@@ -84,9 +84,8 @@ public class TransactionService {
 
     // delete a transaction
     @Transactional
-    public void deleteTransaction(Long transactionId){
-        String currentUsername = SecurityContextHolder.getContext().getAuthentication().getName();
-        AppUser user = appUserRepository.findByName(currentUsername)
+    public void deleteTransaction(Long transactionId, String username){
+        AppUser user = appUserRepository.findByName(username)
                 .orElseThrow(() -> new NotFoundException("User not found!"));
 
         Transaction transaction = transactionRepository.findById(transactionId)
