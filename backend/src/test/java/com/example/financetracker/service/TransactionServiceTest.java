@@ -83,12 +83,27 @@ class TransactionServiceTest {
         verify(transactionRepository, never()).delete(any(Transaction.class));
     }
 
-    /*
     @Test
     void deleteTransaction_TransactionNotFound_ThrowsNotFoundException() {
+        //GIVEN
+        AppUser user = new AppUser();
+        user.setName("existingUser");
+        Long transactionId = 10L;
 
+        when(appUserRepository.findByName(user.getName())).thenReturn(Optional.of(user));
+        when(transactionRepository.findById(transactionId)).thenReturn(Optional.empty());
+
+        // WHEN & THEN
+        NotFoundException exception = assertThrows(NotFoundException.class,
+                () -> transactionService.deleteTransaction(transactionId, user.getName()));
+
+        assertEquals("Transaction not found!", exception.getMessage());
+
+        // VERIFY
+        verify(transactionRepository, never()).delete(any(Transaction.class));
     }
 
+    /*
     @Test
     void deleteTransaction_Success() {
 
