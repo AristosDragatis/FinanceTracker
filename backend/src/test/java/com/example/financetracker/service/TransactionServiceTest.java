@@ -1,0 +1,126 @@
+package com.example.financetracker.service;
+
+import com.example.financetracker.domain.AppUser;
+import com.example.financetracker.domain.Transaction;
+import com.example.financetracker.exception.ForbiddenException;
+import com.example.financetracker.exception.NotFoundException;
+import com.example.financetracker.repository.AppUserRepository;
+import com.example.financetracker.repository.CategoryRepository;
+import com.example.financetracker.repository.TransactionRepository;
+import com.example.financetracker.service.strategy.TransactionFilterFactory;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+class TransactionServiceTest {
+
+    @Mock
+    private AppUserRepository appUserRepository;
+
+    @Mock
+    private CategoryRepository categoryRepository;
+
+    @Mock
+    private TransactionRepository transactionRepository;
+
+    @Mock
+    private TransactionFilterFactory transactionFilterFactory;
+
+    @InjectMocks
+    private TransactionService transactionService;
+
+    @Test
+    void deleteTransaction_NotOwner_ThrowsForbiddenException() {
+        // GIVEN
+        AppUser owner = new AppUser();
+        AppUser otherUser = new AppUser();
+        owner.setId(1L);
+        owner.setName("owner");
+        otherUser.setId(2L);
+        otherUser.setName("otherUser");
+        Transaction transaction = new Transaction();
+        transaction.setId(10L);
+        transaction.setUser(owner);
+
+        when(appUserRepository.findByName(otherUser.getName())).thenReturn(Optional.of(otherUser));
+        when(transactionRepository.findById(transaction.getId())).thenReturn(Optional.of(transaction));
+
+        // WHEN & THEN
+        assertThrows(ForbiddenException.class,
+                () -> transactionService.deleteTransaction(transaction.getId(), otherUser.getName()));
+
+        // VERIFY
+        verify(transactionRepository, never()).delete(any(Transaction.class));
+    }
+
+    @Test
+    void deleteTransaction_UserNotFound_ThrowsNotFoundException() {
+        // GIVEN
+        String username = "unknownUser";
+        Long transactionId = 10L;
+
+        when(appUserRepository.findByName(username)).thenReturn(Optional.empty());
+
+        // WHEN & THEN
+        NotFoundException exception = assertThrows(NotFoundException.class,
+                () -> transactionService.deleteTransaction(transactionId, username));
+
+        assertEquals("User not found!", exception.getMessage());
+
+        // VERIFY
+        verify(transactionRepository, never()).delete(any(Transaction.class));
+    }
+
+    @Test
+    void deleteTransaction_TransactionNotFound_ThrowsNotFoundException() {
+        //GIVEN
+        AppUser user = new AppUser();
+        user.setName("existingUser");
+        Long transactionId = 10L;
+
+        when(appUserRepository.findByName(user.getName())).thenReturn(Optional.of(user));
+        when(transactionRepository.findById(transactionId)).thenReturn(Optional.empty());
+
+        // WHEN & THEN
+        NotFoundException exception = assertThrows(NotFoundException.class,
+                () -> transactionService.deleteTransaction(transactionId, user.getName()));
+
+        assertEquals("Transaction not found!", exception.getMessage());
+
+        // VERIFY
+        verify(transactionRepository, never()).delete(any(Transaction.class));
+    }
+
+    @Test
+    void deleteTransaction_Success() {
+        // GIVEN
+        AppUser owner = new AppUser();
+        owner.setName("owner");
+        owner.setId(1L);
+        Transaction transaction = new Transaction();
+        transaction.setId(10L);
+        transaction.setUser(owner);
+
+        when(appUserRepository.findByName(owner.getName())).thenReturn(Optional.of(owner));
+        when(transactionRepository.findById(transaction.getId())).thenReturn(Optional.of(transaction));
+
+        // WHEN
+        transactionService.deleteTransaction(transaction.getId(), owner.getName());
+
+        // VERIFY
+        verify(transactionRepository, times(1)).delete(transaction);
+    }
+}

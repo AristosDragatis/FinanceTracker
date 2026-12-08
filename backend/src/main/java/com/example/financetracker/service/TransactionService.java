@@ -84,9 +84,14 @@ public class TransactionService {
 
     // delete a transaction
     @Transactional
-    public void deleteTransaction(Long transactionId){
-        String currentUsername = SecurityContextHolder.getContext().getAuthentication().getName();
-        AppUser user = appUserRepository.findByName(currentUsername)
+    public void deleteTransaction(Long transactionId, String username){
+        Transaction transaction = findOwnedTransaction(transactionId, username);
+
+        transactionRepository.delete(transaction);
+    }
+
+    private Transaction findOwnedTransaction(Long transactionId, String username) {
+        AppUser user = appUserRepository.findByName(username)
                 .orElseThrow(() -> new NotFoundException("User not found!"));
 
         Transaction transaction = transactionRepository.findById(transactionId)
@@ -95,8 +100,7 @@ public class TransactionService {
         if(!transaction.getUser().getId().equals(user.getId())){
             throw new ForbiddenException("No permission to delete this transaction!");
         }
-
-        transactionRepository.delete(transaction);
+        return transaction;
     }
 
 

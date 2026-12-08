@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
 import java.util.List;
 
 @RestController
@@ -52,8 +53,8 @@ public class TransactionController {
 
     // delete a transaction
     @DeleteMapping("/{transactionId}")
-    public ResponseEntity<String> deleteTransaction(@PathVariable Long transactionId){
-        transactionService.deleteTransaction(transactionId);
+    public ResponseEntity<String> deleteTransaction(@PathVariable Long transactionId, Principal principal){
+        transactionService.deleteTransaction(transactionId, principal.getName());
 
         return ResponseEntity.ok("Transaction deleted successfully!");
     }
