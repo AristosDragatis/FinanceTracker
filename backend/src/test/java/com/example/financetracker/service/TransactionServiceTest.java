@@ -20,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -103,11 +104,23 @@ class TransactionServiceTest {
         verify(transactionRepository, never()).delete(any(Transaction.class));
     }
 
-    /*
     @Test
     void deleteTransaction_Success() {
+        // GIVEN
+        AppUser owner = new AppUser();
+        owner.setName("owner");
+        owner.setId(1L);
+        Transaction transaction = new Transaction();
+        transaction.setId(10L);
+        transaction.setUser(owner);
 
+        when(appUserRepository.findByName(owner.getName())).thenReturn(Optional.of(owner));
+        when(transactionRepository.findById(transaction.getId())).thenReturn(Optional.of(transaction));
+
+        // WHEN
+        transactionService.deleteTransaction(transaction.getId(), owner.getName());
+
+        // VERIFY
+        verify(transactionRepository, times(1)).delete(transaction);
     }
-    */
-
 }
