@@ -44,9 +44,10 @@ public class TransactionController {
     @PutMapping("/{transactionId}")
     public ResponseEntity<String> updateTransaction(
             @PathVariable Long transactionId,
-            @Valid @RequestBody TransactionDTO request){
+            @Valid @RequestBody TransactionDTO request,
+            Principal principal){
         // call the service layer to update the transaction
-        transactionService.updateTransaction(transactionId, request.getAmount(),request.getCategoryName(), request.getDescription());
+        transactionService.updateTransaction(transactionId, request.getAmount(),request.getCategoryName(), request.getDescription(), principal.getName());
 
         return ResponseEntity.ok("Transaction updated successfully!");
     }
