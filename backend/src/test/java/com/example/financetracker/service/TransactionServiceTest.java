@@ -14,6 +14,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.math.BigDecimal;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -22,6 +23,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -123,4 +125,51 @@ class TransactionServiceTest {
         // VERIFY
         verify(transactionRepository, times(1)).delete(transaction);
     }
+
+    @Test
+    void updateTransaction_NotOwner_ThrowsForbiddenException() {
+        // GIVEN
+        AppUser owner = new AppUser();
+        owner.setName("owner");
+        owner.setId(1L);
+        AppUser otherUser = new AppUser();
+        otherUser.setName("otherUser");
+        otherUser.setId(2L);
+        Transaction transaction = new Transaction();
+        transaction.setId(10L);
+        transaction.setUser(owner);
+        String newCategoryName = "Food";
+        BigDecimal newAmount = new BigDecimal("50.00");
+        String newDescription = "Lunch";
+
+        when(appUserRepository.findByName(otherUser.getName())).thenReturn(Optional.of(otherUser));
+        when(transactionRepository.findById(transaction.getId())).thenReturn(Optional.of(transaction));
+
+        // WHEN & THEN
+        assertThrows(ForbiddenException.class,
+                () -> transactionService.updateTransaction(transaction.getId(), newAmount, newCategoryName, newDescription, otherUser.getName()));
+
+        // VERIFY
+        verifyNoInteractions(categoryRepository);
+        verify(transactionRepository, never()).save(any(Transaction.class));
+    }
+
+    /*
+    @Test
+    void updateTransaction_UserNotFound_ThrowsNotFoundException() {
+    }
+
+    @Test
+    void updateTransaction_TransactionNotFound_ThrowsNotFoundException() {
+    }
+
+    @Test
+    void updateTranscation_CategoryNotFound_ThrowsNotFoundException() {
+    }
+
+    @Test
+    void updateTransaction_Success() {
+    }
+
+     */
 }

@@ -106,10 +106,8 @@ public class TransactionService {
 
     // update a transaction
     @Transactional
-    public void updateTransaction(Long transactionId, BigDecimal amount, String categoryName, String description){
-
-        String currentUsername = SecurityContextHolder.getContext().getAuthentication().getName();
-        AppUser user = appUserRepository.findByName(currentUsername)
+    public void updateTransaction(Long transactionId, BigDecimal amount, String categoryName, String description, String username){
+        AppUser user = appUserRepository.findByName(username)
                 .orElseThrow(() -> new NotFoundException("User not found!"));
 
         Transaction transaction = transactionRepository.findById(transactionId)
