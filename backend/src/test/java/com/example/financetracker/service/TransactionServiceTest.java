@@ -19,6 +19,7 @@ import java.math.BigDecimal;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
@@ -219,9 +220,39 @@ class TransactionServiceTest {
         verify(transactionRepository, never()).save(any(Transaction.class));
     }
 
-    /*
     @Test
     void updateTransaction_Success() {
+        // GIVEN
+        AppUser owner = new AppUser();
+        owner.setName("owner");
+        owner.setId(1L);
+        Transaction transaction = new Transaction();
+        transaction.setUser(owner);
+        transaction.setId(10L);
+        Category oldCategory = new Category();
+        oldCategory.setName("Bills");
+        BigDecimal oldAmount = new BigDecimal("20.00");
+        String oldDescription = "Coffee";
+
+        transaction.setCategory(oldCategory);
+        transaction.setAmount(oldAmount);
+        transaction.setDescription(oldDescription);
+
+        BigDecimal newAmount = new BigDecimal("50.00");
+        Category newCategory = new Category();
+        newCategory.setName("newCategoryName");
+        String newDescription = "Lunch";
+
+        when(appUserRepository.findByName(owner.getName())).thenReturn(Optional.of(owner));
+        when(transactionRepository.findById(transaction.getId())).thenReturn(Optional.of(transaction));
+        when(categoryRepository.findByNameIgnoreCase(newCategory.getName())).thenReturn(Optional.of(newCategory));
+
+        transactionService.updateTransaction(transaction.getId(), newAmount, newCategory.getName(), newDescription, owner.getName());
+
+        assertSame(newCategory, transaction.getCategory());
+        assertEquals(newAmount, transaction.getAmount());
+        assertEquals(newDescription, transaction.getDescription());
+
+        verify(transactionRepository, times(1)).save(transaction);
     }
-     */
 }
