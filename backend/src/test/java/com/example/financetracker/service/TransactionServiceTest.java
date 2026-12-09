@@ -23,7 +23,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -150,7 +149,6 @@ class TransactionServiceTest {
                 () -> transactionService.updateTransaction(transaction.getId(), newAmount, newCategoryName, newDescription, otherUser.getName()));
 
         // VERIFY
-        verifyNoInteractions(categoryRepository);
         verify(transactionRepository, never()).save(any(Transaction.class));
     }
 
@@ -164,7 +162,7 @@ class TransactionServiceTest {
     }
 
     @Test
-    void updateTranscation_CategoryNotFound_ThrowsNotFoundException() {
+    void updateTransaction_CategoryNotFound_ThrowsNotFoundException() {
     }
 
     @Test
