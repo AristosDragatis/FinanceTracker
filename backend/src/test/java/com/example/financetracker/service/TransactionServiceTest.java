@@ -62,9 +62,10 @@ class TransactionServiceTest {
         when(transactionRepository.findById(transaction.getId())).thenReturn(Optional.of(transaction));
 
         // WHEN & THEN
-        assertThrows(ForbiddenException.class,
+        ForbiddenException exception = assertThrows(ForbiddenException.class,
                 () -> transactionService.deleteTransaction(transaction.getId(), otherUser.getName()));
 
+        assertEquals("No permission to delete this transaction!", exception.getMessage());
         // VERIFY
         verify(transactionRepository, never()).delete(any(Transaction.class));
     }
@@ -147,9 +148,10 @@ class TransactionServiceTest {
         when(transactionRepository.findById(transaction.getId())).thenReturn(Optional.of(transaction));
 
         // WHEN & THEN
-        assertThrows(ForbiddenException.class,
+        ForbiddenException exception = assertThrows(ForbiddenException.class,
                 () -> transactionService.updateTransaction(transaction.getId(), newAmount, newCategoryName, newDescription, otherUser.getName()));
 
+        assertEquals("No permission to update this transaction!", exception.getMessage());
         // VERIFY
         verify(transactionRepository, never()).save(any(Transaction.class));
     }
@@ -239,17 +241,17 @@ class TransactionServiceTest {
         transaction.setDescription(oldDescription);
 
         BigDecimal newAmount = new BigDecimal("50.00");
-        Category newCategory = new Category();
-        newCategory.setName("newCategoryName");
+        Category newCategoryName = new Category();
+        newCategoryName.setName("Food");
         String newDescription = "Lunch";
 
         when(appUserRepository.findByName(owner.getName())).thenReturn(Optional.of(owner));
         when(transactionRepository.findById(transaction.getId())).thenReturn(Optional.of(transaction));
-        when(categoryRepository.findByNameIgnoreCase(newCategory.getName())).thenReturn(Optional.of(newCategory));
+        when(categoryRepository.findByNameIgnoreCase(newCategoryName.getName())).thenReturn(Optional.of(newCategoryName));
 
-        transactionService.updateTransaction(transaction.getId(), newAmount, newCategory.getName(), newDescription, owner.getName());
+        transactionService.updateTransaction(transaction.getId(), newAmount, newCategoryName.getName(), newDescription, owner.getName());
 
-        assertSame(newCategory, transaction.getCategory());
+        assertSame(newCategoryName, transaction.getCategory());
         assertEquals(newAmount, transaction.getAmount());
         assertEquals(newDescription, transaction.getDescription());
 
