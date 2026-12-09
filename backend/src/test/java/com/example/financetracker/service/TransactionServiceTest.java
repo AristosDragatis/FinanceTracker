@@ -152,15 +152,48 @@ class TransactionServiceTest {
         verify(transactionRepository, never()).save(any(Transaction.class));
     }
 
-    /*
     @Test
     void updateTransaction_UserNotFound_ThrowsNotFoundException() {
+        // GIVEN
+        String username = "unknownUser";
+        Long transactionId = 10L;
+        BigDecimal newAmount = new BigDecimal("50.00");
+        String newCategoryName = "Food";
+        String newDescription = "Lunch";
+
+
+        when(appUserRepository.findByName(username)).thenReturn(Optional.empty());
+
+        // WHEN & THEN
+        NotFoundException exception = assertThrows(NotFoundException.class,
+                () -> transactionService.updateTransaction(transactionId, newAmount, newCategoryName, newDescription, username));
+        assertEquals("User not found!", exception.getMessage());
+
+        // VERIFY
+        verify(transactionRepository, never()).save(any(Transaction.class));
     }
 
     @Test
     void updateTransaction_TransactionNotFound_ThrowsNotFoundException() {
+        // GIVEN
+        AppUser user = new AppUser();
+        user.setName("existingUser");
+        Long transactionId = 10L;
+        BigDecimal newAmount = new BigDecimal("50.00");
+        String newCategoryName = "Food";
+        String newDescription = "Lunch";
+
+        when(appUserRepository.findByName(user.getName())).thenReturn(Optional.of(user));
+        when(transactionRepository.findById(transactionId)).thenReturn(Optional.empty());
+
+        NotFoundException exception = assertThrows(NotFoundException.class,
+                () -> transactionService.updateTransaction(transactionId, newAmount, newCategoryName, newDescription, user.getName()));
+        assertEquals("Transaction not found!", exception.getMessage());
+
+        verify(transactionRepository, never()).save(any(Transaction.class));
     }
 
+    /*
     @Test
     void updateTransaction_CategoryNotFound_ThrowsNotFoundException() {
     }
