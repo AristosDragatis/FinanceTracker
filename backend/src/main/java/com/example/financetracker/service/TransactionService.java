@@ -85,12 +85,12 @@ public class TransactionService {
     // delete a transaction
     @Transactional
     public void deleteTransaction(Long transactionId, String username){
-        Transaction transaction = findOwnedTransaction(transactionId, username);
+        Transaction transaction = findOwnedTransaction(transactionId, username, "delete");
 
         transactionRepository.delete(transaction);
     }
 
-    private Transaction findOwnedTransaction(Long transactionId, String username) {
+    private Transaction findOwnedTransaction(Long transactionId, String username, String action) {
         AppUser user = appUserRepository.findByName(username)
                 .orElseThrow(() -> new NotFoundException("User not found!"));
 
@@ -98,7 +98,7 @@ public class TransactionService {
                 .orElseThrow(() -> new NotFoundException("Transaction not found!"));
 
         if(!transaction.getUser().getId().equals(user.getId())){
-            throw new ForbiddenException("No permission to delete this transaction!");
+            throw new ForbiddenException("No permission to " + action + " this transaction!");
         }
         return transaction;
     }
@@ -107,16 +107,7 @@ public class TransactionService {
     // update a transaction
     @Transactional
     public void updateTransaction(Long transactionId, BigDecimal amount, String categoryName, String description, String username){
-        AppUser user = appUserRepository.findByName(username)
-                .orElseThrow(() -> new NotFoundException("User not found!"));
-
-        Transaction transaction = transactionRepository.findById(transactionId)
-                .orElseThrow(() -> new NotFoundException("Transaction not found!"));
-
-        if(!transaction.getUser().getId().equals(user.getId())){
-            throw new ForbiddenException("No permission to update this transaction!");
-        }
-
+        Transaction transaction = findOwnedTransaction(transactionId, username, "update");
 
         Category category = categoryRepository.findByNameIgnoreCase(categoryName)
                         .orElseThrow(() -> new NotFoundException("Category not found!"));
