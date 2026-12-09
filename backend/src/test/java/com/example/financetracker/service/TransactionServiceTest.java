@@ -1,6 +1,7 @@
 package com.example.financetracker.service;
 
 import com.example.financetracker.domain.AppUser;
+import com.example.financetracker.domain.Category;
 import com.example.financetracker.domain.Transaction;
 import com.example.financetracker.exception.ForbiddenException;
 import com.example.financetracker.exception.NotFoundException;
@@ -186,21 +187,41 @@ class TransactionServiceTest {
         when(appUserRepository.findByName(user.getName())).thenReturn(Optional.of(user));
         when(transactionRepository.findById(transactionId)).thenReturn(Optional.empty());
 
+        // WHEN & THEN
         NotFoundException exception = assertThrows(NotFoundException.class,
                 () -> transactionService.updateTransaction(transactionId, newAmount, newCategoryName, newDescription, user.getName()));
         assertEquals("Transaction not found!", exception.getMessage());
+
+        // VERIFY
+        verify(transactionRepository, never()).save(any(Transaction.class));
+    }
+
+    @Test
+    void updateTransaction_CategoryNotFound_ThrowsNotFoundException() {
+        AppUser user = new AppUser();
+        user.setName("existingUser");
+        user.setId(1L);
+        Transaction transaction = new Transaction();
+        transaction.setId(10L);
+        transaction.setUser(user);
+        BigDecimal newAmount = new BigDecimal("50.00");
+        String newCategoryName = "Food";
+        String newDescription = "Lunch";
+
+        when(appUserRepository.findByName(user.getName())).thenReturn(Optional.of(user));
+        when(transactionRepository.findById(transaction.getId())).thenReturn(Optional.of(transaction));
+        when(categoryRepository.findByNameIgnoreCase(newCategoryName)).thenReturn(Optional.empty());
+
+        NotFoundException exception = assertThrows(NotFoundException.class,
+                () -> transactionService.updateTransaction(transaction.getId(), newAmount, newCategoryName, newDescription, user.getName()));
+        assertEquals("Category not found!", exception.getMessage());
 
         verify(transactionRepository, never()).save(any(Transaction.class));
     }
 
     /*
     @Test
-    void updateTransaction_CategoryNotFound_ThrowsNotFoundException() {
-    }
-
-    @Test
     void updateTransaction_Success() {
     }
-
      */
 }
